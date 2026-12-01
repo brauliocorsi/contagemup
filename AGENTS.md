@@ -7,3 +7,4 @@ Product orphan badges use the trigger-maintained `colis_orfaos` value rather tha
 Dashboard notices are derived by a pure signal-to-destination mapper; omit unknown signals and surface loading/read failures so unavailable data is not reported as resolved work.
 Separation notes keep selection independent of the visible search results and share one workspace across orders, picking and guides, so filtering never silently changes prepared operations.
 One-time product metadata corrections live in supabase/data-fixes with isolated database regression tests, keeping data corrections separate from schema migrations.
+- `export-stock` is a read-only GET endpoint for Compras Inteligentes, authenticated by `x-api-key` against WMS_EXPORT_KEY; it returns only product stock fields so no customer, user or payment data leaves the WMS.
