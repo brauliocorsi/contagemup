@@ -71,6 +71,13 @@
       "when": 1795572206908,
       "tag": "0009_factory_intake_auto_create_products",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796167955914,
+      "tag": "0010_audit_items_keep_on_product_delete",
+      "breakpoints": true
     }
   ]
 }
