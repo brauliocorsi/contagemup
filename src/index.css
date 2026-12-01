@@ -11,6 +11,17 @@
 
 @layer base {
   :root {
+    --warehouse-floor: 200 12% 86%;
+    --warehouse-grid: 200 9% 77%;
+    --warehouse-steel: 205 20% 36%;
+    --warehouse-shelf: 200 12% 72%;
+    --warehouse-empty: 200 8% 67%;
+    --warehouse-single: 145 55% 44%;
+    --warehouse-multiple: 211 70% 55%;
+    --warehouse-split: 195 75% 66%;
+    --warehouse-highlight: 49 98% 55%;
+    --warehouse-ink: 205 30% 20%;
+    --warehouse-background: 200 20% 95%;
     /* Base surfaces */
     --background: 200 30% 98%;          /* #f7fafb-ish */
     --foreground: 213 68% 15%;          /* deep navy #0c2340 */
@@ -559,3 +570,12 @@
 @media print {
   .no-print { display: none !important; }
 }
+
+.warehouse-legend { display: inline-flex; align-items: center; gap: 0.3rem; }
+.warehouse-legend::before { content: ''; width: 0.65rem; height: 0.65rem; border-radius: 2px; background: var(--swatch); }
+.warehouse-empty { --swatch: hsl(var(--warehouse-empty)); }
+.warehouse-single { --swatch: hsl(var(--warehouse-single)); }
+.warehouse-multiple { --swatch: hsl(var(--warehouse-multiple)); }
+.warehouse-full { --swatch: hsl(var(--primary)); }
+.warehouse-split { --swatch: hsl(var(--warehouse-split)); }
+.warehouse-split::before { outline: 1px dashed hsl(var(--warehouse-multiple)); outline-offset: 1px; }

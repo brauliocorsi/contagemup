@@ -12,3 +12,6 @@
 - [x] Inspect CAM19 stock and explain its volumes without modifying real stock.
 - [x] Keep product headers aligned with visible columns during horizontal and vertical scrolling.
 - [x] Verify product list interaction and current build diagnostics.
+- [x] Add a lazy warehouse 3D tab with real locations, shared map data and untouched 2D movement.
+- [x] Test physical layout rules and verify 3D interaction on desktop and mobile with isolated stock and real location configuration, without writing real operations.
+- [ ] Verify warehouse 3D read-back with a warehouse-authorized session; blocked because the available requester session is delivery-only and alternate-account approval is unavailable.
