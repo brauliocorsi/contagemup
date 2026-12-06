@@ -20,8 +20,10 @@ describe('stock', () => {
   it('single-coli products: sets = units', () => {
     expect(productStock([r('1', 1, 4, 'B1')], 1, quarantine).sets).toBe(4);
   });
-  it('effective colis uses category colis names', () => {
+  it('effective colis uses the number of keys in the category JSON object', () => {
+    expect(effectiveColis(2, { '1': 'Estrutura', '2': 'Colchão', '3': 'Pés' })).toBe(3);
     expect(effectiveColis(2, ['a', 'b', 'c'])).toBe(3);
+    expect(effectiveColis(2, {})).toBe(2);
   });
   it('sets at one location', () => {
     expect(setsAtLocation([r('1', 1, 2, 'B1'), r('2', 2, 1, 'B1'), r('3', 2, 9, 'A1')], 2, 'B1')).toBe(1);

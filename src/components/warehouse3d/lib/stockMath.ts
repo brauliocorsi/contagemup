@@ -2,8 +2,18 @@
 export interface CountRow { id: string; product_id: string; colis_number: number; quantity: number; location: string | null }
 export interface ProductStock { units: number; sets: number; orphans: number; perColi: Record<number, number> }
 
-export function effectiveColis(totalColis: number, categoryColisNames?: unknown[] | null): number {
-  return Math.max(1, totalColis || 1, Array.isArray(categoryColisNames) ? categoryColisNames.length : 0);
+/**
+ * Mirrors sync_product_stock: categories.colis_names is a JSON object whose
+ * keys are "1", "2", …; its number of keys defines the category's colis.
+ * Arrays remain accepted for legacy callers and older fixtures.
+ */
+export function effectiveColis(totalColis: number, categoryColisNames?: unknown): number {
+  const categoryCount = Array.isArray(categoryColisNames)
+    ? categoryColisNames.length
+    : categoryColisNames && typeof categoryColisNames === 'object'
+      ? Object.keys(categoryColisNames).length
+      : 0;
+  return Math.max(1, totalColis || 1, categoryCount);
 }
 
 export function productStock(rows: CountRow[], n: number, isQuarantine: (loc: string | null) => boolean): ProductStock {

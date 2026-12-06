@@ -1,19 +1,13 @@
-# Tasks
-- [x] Redesign the home dashboard as an actionable operational noticeboard.
-- [x] Reset existing positive product minimums to zero without changing inventory.
-- [x] Simplify separation notes presentation and scanner navigation, preserving operational logic.
-- [x] Verify updated screens, tests and build diagnostics without mutating real operations or publishing.
-- [x] Add authenticated factory lot reception into CONF with atomic stock entries and persistent batch idempotency.
-- [x] Test factory reception without real stock, request the shared token, and verify deployed access (successful batches isolated; live token/rollback verified).
-- [x] Activate protected OAuth access; verify login preservation, readable errors and denied delivery-account edits without publishing.
-- [x] Add bounded reads and safe product metadata editing, preserving stock and role restrictions.
-- [x] Add browser-local product reading, run five validation tests and extract the six-tool MCP catalog.
-- [ ] Verify a real external-agent authorization and permitted edit after republishing; blocked on publication and a client authorization request, without using real stock as test data.
-- [x] Inspect CAM19 stock and explain its volumes without modifying real stock.
-- [x] Keep product headers aligned with visible columns during horizontal and vertical scrolling.
-- [x] Verify product list interaction and current build diagnostics.
-- [x] Add a lazy warehouse 3D tab with real locations, shared map data and untouched 2D movement.
-- [x] Test physical layout rules and verify 3D interaction on desktop and mobile with isolated stock and real location configuration, without writing real operations.
-- [ ] Verify warehouse 3D read-back with a warehouse-authorized session; blocked because the available requester session is delivery-only and alternate-account approval is unavailable.
-- [x] Armazém 3D v2 · passo 1: regras puras (conjuntos, dias parado, cores, pesquisa, transferência, simulação) com testes.
-- [ ] Armazém 3D v2 · passos 2–11 do plano (motor three.js, câmara, popups, modo rack, a pé, filtros, pesquisa/scanner, transferência, etiquetas, Organizar, tempo real); a aguardar revisão do plano e respostas às perguntas.
+# Tarefas
+- [x] Dashboard operacional, avisos, mínimos, notas de separação e navegação do scanner.
+- [x] Receção da fábrica, exportação só de leitura e MCP protegido.
+- [x] Armazém 3D v1 e regras puras da v2.
+- [ ] Armazém 3D v2 · consolidar cena/câmara e interface; corrigir `effectiveColis` para objeto JSON e validar em desktop e 390 px.
+- [ ] Armazém 3D v2 · validar popups/folha inferior, modo rack, modo a pé, filtros, pesquisa/scanner e Organizar em desktop e 390 px.
+- [ ] Armazém 3D v2 · validar transferência/etiquetas sem mexer em stock real e tempo real instantâneo + reserva de 60 s.
+- [ ] Picking · regras puras de seleção por coli, rotas Térreo/Gaiola, viagens e estimativas, com testes.
+- [ ] Picking · painel de lista, scanner/tarefas, rotas e marcadores no 3D, parâmetros memorizados.
+- [ ] Picking · separação em ordem, progresso local, avanço automático, som/vibração e resultado real vs estimado.
+- [ ] Verificação final em desktop e 390 px, testes e compilação; um commit por passo; não publicar.
+- [ ] Verificar leitura autorizada do armazém com conta de teste; a conta disponível do requerente abre apenas Entregador.
+- [ ] Verificar um agente MCP externo após publicação e autorização do cliente.

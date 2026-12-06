@@ -125,8 +125,8 @@ export function useWarehouse3DData(sessionId?: string): Warehouse3DData {
 
     const layout = buildWarehouseLayout(aisles, levels, locations);
 
-    const colisNamesByCategory = new Map<string, unknown[]>();
-    for (const c of categoriesQ.data ?? []) colisNamesByCategory.set(String(c.name), Array.isArray(c.colis_names) ? c.colis_names : []);
+    const colisNamesByCategory = new Map<string, unknown>();
+    for (const c of categoriesQ.data ?? []) colisNamesByCategory.set(String(c.name), c.colis_names);
 
     const barcodesByProduct = new Map<string, string[]>();
     for (const b of barcodesQ.data ?? []) {
