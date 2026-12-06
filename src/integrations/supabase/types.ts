@@ -3287,6 +3287,14 @@ export type Database = {
         }
         Returns: Json
       }
+      product_movement_dates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          last_entry: string
+          last_exit: string
+          product_id: string
+        }[]
+      }
       putaway_counts: {
         Args: { p_count_ids: string[]; p_location: string }
         Returns: Json
