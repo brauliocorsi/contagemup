@@ -15,3 +15,5 @@
 - [x] Add a lazy warehouse 3D tab with real locations, shared map data and untouched 2D movement.
 - [x] Test physical layout rules and verify 3D interaction on desktop and mobile with isolated stock and real location configuration, without writing real operations.
 - [ ] Verify warehouse 3D read-back with a warehouse-authorized session; blocked because the available requester session is delivery-only and alternate-account approval is unavailable.
+- [x] Armazém 3D v2 · passo 1: regras puras (conjuntos, dias parado, cores, pesquisa, transferência, simulação) com testes.
+- [ ] Armazém 3D v2 · passos 2–11 do plano (motor three.js, câmara, popups, modo rack, a pé, filtros, pesquisa/scanner, transferência, etiquetas, Organizar, tempo real); a aguardar revisão do plano e respostas às perguntas.
