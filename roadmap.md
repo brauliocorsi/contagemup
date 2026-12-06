@@ -2,7 +2,7 @@
 - [x] Dashboard operacional, avisos, mínimos, notas de separação e navegação do scanner.
 - [x] Receção da fábrica, exportação só de leitura e MCP protegido.
 - [x] Armazém 3D v1 e regras puras da v2.
-- [ ] Armazém 3D v2 · consolidar cena/câmara e interface; corrigir `effectiveColis` para objeto JSON e validar em desktop e 390 px.
+- [x] Armazém 3D v2 · consolidar cena/câmara e interface; corrigir `effectiveColis` para objeto JSON e validar em desktop e 390 px.
 - [ ] Armazém 3D v2 · validar popups/folha inferior, modo rack, modo a pé, filtros, pesquisa/scanner e Organizar em desktop e 390 px.
 - [ ] Armazém 3D v2 · validar transferência/etiquetas sem mexer em stock real e tempo real instantâneo + reserva de 60 s.
 - [ ] Picking · regras puras de seleção por coli, rotas Térreo/Gaiola, viagens e estimativas, com testes.

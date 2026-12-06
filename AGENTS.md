@@ -9,5 +9,5 @@ Separation notes keep selection independent of the visible search results and sh
 One-time product metadata corrections live in supabase/data-fixes with isolated database regression tests, keeping data corrections separate from schema migrations.
 - `export-stock` is a read-only GET endpoint for Compras Inteligentes, authenticated by `x-api-key` against WMS_EXPORT_KEY; it returns only product stock fields so no customer, user or payment data leaves the WMS.
 Warehouse 3D lazy-loads its complete rendering stack and uses useWarehouseMap unchanged; pure metre-based warehouseLayout derives level-reset modules, appends duplicate positions and floor cells, and excludes transport/unlocated records to preserve 2D inventory and movement behaviour.
-The 3D location dialog is a read-only copy of 2D details and label metadata; leave InteractiveWarehouseMap untouched so its drag-and-drop movement behaviour remains unchanged.
+Warehouse 3D v2 uses an imperative three.js engine with a React glass interface, shared useWarehouseMap data and local-only organization/picking state; leave InteractiveWarehouseMap untouched so its drag-and-drop movement behaviour remains unchanged.
 Warehouse 3D batches rack structure and inventory cells with instancing, uses demand rendering and local canvas-texture labels/lighting to avoid remote asset dependencies on the warehouse PWA.

@@ -382,7 +382,7 @@ export function Warehouse3DShell() {
         fullscreen && isMobile ? 'fixed inset-0 z-50 h-dvh' : 'h-[calc(100dvh-9.5rem)] min-h-[420px]'
       }`}
       data-warehouse-3d={ready ? 'true' : undefined}
-      data-scene-ready={ready ? 'true' : undefined}
+      data-scene-ready={ready && !data.isLoading ? 'true' : undefined}
     >
       <div ref={containerRef} className="absolute inset-0" />
 
@@ -443,7 +443,15 @@ export function Warehouse3DShell() {
       )}
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 p-2">
-        <div className={`pointer-events-auto flex gap-2 ${isMobile ? 'flex-col items-end' : 'items-end justify-between'}`}>
+        <div className={`pointer-events-auto flex gap-2 ${isMobile ? 'flex-col-reverse items-end' : 'items-end justify-between'}`}>
+          <ViewsBar
+            active={activeView}
+            onPreset={preset => {
+              setActiveView(preset);
+              engineRef.current?.setView(preset);
+            }}
+            isMobile={isMobile}
+          />
           <NavPad
             mode={mode}
             isMobile={isMobile}
@@ -457,14 +465,6 @@ export function Warehouse3DShell() {
               clearSelection();
             }}
             onLegend={() => setLegendOpen(value => !value)}
-          />
-          <ViewsBar
-            active={activeView}
-            onPreset={preset => {
-              setActiveView(preset);
-              engineRef.current?.setView(preset);
-            }}
-            isMobile={isMobile}
           />
         </div>
       </div>

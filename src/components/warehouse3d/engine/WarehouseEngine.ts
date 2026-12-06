@@ -56,6 +56,7 @@ export class WarehouseEngine implements EngineHandle {
   private resizeObserver: ResizeObserver;
   private sheetPx = 0;
   private layoutSignature = '';
+  private readySent = false;
   private disposed = false;
 
   constructor(private container: HTMLElement, private options: EngineOptions) {
@@ -534,7 +535,7 @@ export class WarehouseEngine implements EngineHandle {
   }
 
   private onPointerUp = (event: PointerEvent) => {
-    if (event.button !== 0 || this.disposed) return;
+    if (event.button !== 0 || this.disposed || event.target !== this.renderer.domElement) return;
     if (Math.abs(event.movementX) + Math.abs(event.movementY) > 4) return;
     const hit = this.pick(event);
     if (!hit) {
@@ -556,6 +557,7 @@ export class WarehouseEngine implements EngineHandle {
   };
 
   private onDoubleClick = (event: MouseEvent) => {
+    if (event.target !== this.renderer.domElement) return;
     const hit = this.pick(event as unknown as PointerEvent);
     if (!hit) {
       const point = this.groundPoint(event as unknown as PointerEvent);
@@ -646,6 +648,10 @@ export class WarehouseEngine implements EngineHandle {
     if (moving || this.needsRender) {
       this.renderer.render(this.scene, this.camera);
       this.needsRender = false;
+      if (!this.readySent && this.cellById.size > 0) {
+        this.readySent = true;
+        this.options.events.onReady();
+      }
     }
   };
 
