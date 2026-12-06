@@ -4,7 +4,8 @@ import { idleDays } from './idleDays';
 import { cellColor, BELOW_MIN } from './colorModes';
 import { search } from './search';
 import { buildSetTransfer } from './quickTransfer';
-import { simulatePlan } from './organizePlan';
+import { simulatePlan, simulateVisualPlan } from './organizePlan';
+import type { CellProduct, CellVisual } from '../types';
 
 const r = (id: string, c: number, q: number, loc: string) => ({ id, product_id: 'p', colis_number: c, quantity: q, location: loc });
 const quarantine = (l: string | null) => l === 'QUARENTENA';
@@ -79,5 +80,28 @@ describe('organize simulation', () => {
     const out = simulatePlan([r('a', 1, 2, 'B6')], [{ productId: 'p', from: 'B6', to: 'A1', sets: 1, n: 1 }]);
     expect(out.reduce((s, x) => s + x.quantity, 0)).toBe(2);
     expect(out.find(x => x.location === 'A1')?.quantity).toBe(1);
+  });
+
+  it('shows a planned complete set at the destination without changing total units', () => {
+    const item: CellProduct = {
+      productId: 'p', code: 'PROD', name: 'Produto', totalColis: 2, sets: 2, unitsHere: 4,
+      colisHere: [1, 2], chips: [{ colis: 1, location: 'B1', quantity: 2 }, { colis: 2, location: 'B1', quantity: 2 }],
+      rowsHere: [{ countId: 'a', colis: 1, quantity: 2 }, { countId: 'b', colis: 2, quantity: 2 }],
+      idleDays: null, idleBasis: 'none', belowMinimum: false, lastEntryAt: null,
+    };
+    const cell = (code: string, items: CellProduct[]): CellVisual => ({
+      id: code, code, aisle: 'B', level: 1, moduleIndex: 0, moduleCount: 1,
+      position: [0, 0, 0], size: [1, 1, 1], occupied: items.length > 0, products: items.length,
+      units: items.reduce((sum, entry) => sum + entry.unitsHere, 0), idleDays: null,
+      belowMinimum: false, requiresForklift: false, color: null, items,
+    });
+    const result = simulateVisualPlan([cell('B1', [item]), cell('B2', [])], [], [
+      { productId: 'p', from: 'B1', to: 'B2', sets: 1, n: 2 },
+    ]);
+    expect(result.cells[0]).toMatchObject({ units: 2, products: 1 });
+    expect(result.cells[0].items[0]).toMatchObject({ sets: 1, unitsHere: 2 });
+    expect(result.cells[1]).toMatchObject({ units: 2, products: 1 });
+    expect(result.cells[1].items[0]).toMatchObject({ sets: 1, unitsHere: 2, rowsHere: [] });
+    expect(result.cells.reduce((sum, entry) => sum + entry.units, 0)).toBe(4);
   });
 });

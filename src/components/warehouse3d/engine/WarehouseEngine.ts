@@ -56,6 +56,7 @@ export class WarehouseEngine implements EngineHandle {
   private resizeObserver: ResizeObserver;
   private sheetPx = 0;
   private layoutSignature = '';
+  private hasPositioned = false;
   private readySent = false;
   private disposed = false;
 
@@ -141,17 +142,21 @@ export class WarehouseEngine implements EngineHandle {
     const signature = layout.modules.map(m => `${m.id}:${m.height.toFixed(2)}`).join('|');
     if (signature !== this.layoutSignature) {
       this.layoutSignature = signature;
+      this.hasPositioned = false;
       this.buildStatic(layout);
     }
 
     this.buildCells(cells, zones, layout);
     this.buildLabels(cells);
-    this.rig.home({
+    if (!this.hasPositioned) {
+      this.hasPositioned = true;
+      this.rig.home({
       theta: 0.62,
       phi: 0.92,
       radius: Math.min(46, Math.max(24, (maxZ - minZ) * 0.62)),
-      target: new THREE.Vector3((minX + maxX) / 2, 1.6, (minZ + maxZ) / 2),
-    });
+        target: new THREE.Vector3((minX + maxX) / 2, 1.6, (minZ + maxZ) / 2),
+      });
+    }
     this.needsRender = true;
   }
 

@@ -7,6 +7,7 @@ import { useCountsRealtime } from '../hooks/useCountsRealtime';
 import { useQuickTransfer } from '../hooks/useQuickTransfer';
 import { cellColor } from '../lib/colorModes';
 import { buildSetTransfer } from '../lib/quickTransfer';
+import { simulateVisualPlan } from '../lib/organizePlan';
 import { search, stripColiSuffix, type SearchHit } from '../lib/search';
 import { DEFAULT_FILTERS, type CellProduct, type FiltersState, type ViewMode, type ViewPreset } from '../types';
 import { LocationPopup } from './LocationPopup';
@@ -68,6 +69,12 @@ export function Warehouse3DShell() {
     }
   });
   const [fullscreen, setFullscreen] = useState(false);
+  const display = useMemo(
+    () => simulateVisualPlan(data.cells, data.zones, plan.filter(move => move.status === 'pending')),
+    [data.cells, data.zones, plan],
+  );
+  const displayCells = display.cells;
+  const displayZones = display.zones;
   const [hint, setHint] = useState(true);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
@@ -117,14 +124,14 @@ export function Warehouse3DShell() {
   }, []);
 
   useEffect(() => {
-    if (!data.cells.length) return;
-    engineRef.current?.setData(data.cells, data.zones, data.layout);
-  }, [data.cells, data.zones, data.layout]);
+    if (!displayCells.length) return;
+    engineRef.current?.setData(displayCells, displayZones, data.layout);
+  }, [displayCells, displayZones, data.layout]);
 
   const colors = useMemo(() => {
-    const maxUnits = Math.max(1, ...data.cells.map(c => c.units));
+    const maxUnits = Math.max(1, ...displayCells.map(c => c.units));
     const out: Record<string, string | null> = {};
-    for (const cell of data.cells) {
+    for (const cell of displayCells) {
       out[cell.id] = cellColor(
         { products: cell.products, units: cell.units, idleDays: cell.idleDays, belowMinimum: cell.belowMinimum },
         filters.colorMode,
@@ -133,7 +140,7 @@ export function Warehouse3DShell() {
       );
     }
     return out;
-  }, [data.cells, filters.colorMode, filters.idleThreshold]);
+  }, [displayCells, filters.colorMode, filters.idleThreshold]);
 
   useEffect(() => {
     engineRef.current?.setColors(colors);
@@ -161,8 +168,8 @@ export function Warehouse3DShell() {
   }, [data.error]);
 
   // ------------------------------------------------------------- selection
-  const cell = useMemo(() => data.cells.find(c => c.id === selected) ?? null, [data.cells, selected]);
-  const zone = useMemo(() => data.zones.find(z => z.id === selected) ?? null, [data.zones, selected]);
+  const cell = useMemo(() => displayCells.find(c => c.id === selected) ?? null, [displayCells, selected]);
+  const zone = useMemo(() => displayZones.find(z => z.id === selected) ?? null, [displayZones, selected]);
   const product = useMemo(() => data.products.find(p => p.id === productId) ?? null, [data.products, productId]);
 
   const clearSelection = useCallback(() => {
@@ -175,17 +182,17 @@ export function Warehouse3DShell() {
 
   const flyToLocation = useCallback(
     (code: string) => {
-      const target = data.cells.find(c => c.code.toUpperCase() === code.toUpperCase()) ?? data.zones.find(z => z.code.toUpperCase() === code.toUpperCase());
+      const target = displayCells.find(c => c.code.toUpperCase() === code.toUpperCase()) ?? displayZones.find(z => z.code.toUpperCase() === code.toUpperCase());
       if (!target) {
         toast.error(`Localização ${code} não está no mapa`);
         return;
       }
-      setPopupAt(null);
+      setPopupAt(window.matchMedia('(max-width: 767px)').matches ? null : { x: window.innerWidth * 0.58, y: window.innerHeight * 0.32 });
       setTransferFor(null);
       engineRef.current?.flyTo(target.id);
       setSelected(target.id);
     },
-    [data.cells, data.zones],
+    [displayCells, displayZones],
   );
 
   const openProduct = useCallback(
@@ -193,9 +200,9 @@ export function Warehouse3DShell() {
       const found = data.products.find(p => p.id === id);
       if (!found) return;
       setProductId(id);
-      setHighlight([...found.locations.map(l => data.cells.find(c => c.code.toUpperCase() === l.code.toUpperCase())?.id).filter((v): v is string => Boolean(v))]);
+      setHighlight([...found.locations.map(l => displayCells.find(c => c.code.toUpperCase() === l.code.toUpperCase())?.id).filter((v): v is string => Boolean(v))]);
     },
-    [data.products, data.cells],
+    [data.products, displayCells],
   );
 
   const handlePick = useCallback(
@@ -343,34 +350,34 @@ export function Warehouse3DShell() {
   // ------------------------------------------------------------------ rack
   const rackLevels = useMemo(() => {
     if (!cell) return [];
-    const same = data.cells.filter(c => c.aisle === cell.aisle && c.moduleIndex === cell.moduleIndex);
+    const same = displayCells.filter(c => c.aisle === cell.aisle && c.moduleIndex === cell.moduleIndex);
     const byLevel = new Map<number, { products: number; units: number }>();
     for (const c of same) {
       const current = byLevel.get(c.level) ?? { products: 0, units: 0 };
       byLevel.set(c.level, { products: current.products + c.products, units: current.units + c.units });
     }
     return [...byLevel.entries()].sort((a, b) => a[0] - b[0]).map(([level, value]) => ({ level, ...value }));
-  }, [cell, data.cells]);
+  }, [cell, displayCells]);
 
   const summary = useMemo(() => {
-    const idleItems = data.cells.filter(c => c.idleDays != null && c.idleDays >= filters.idleThreshold).length;
+    const idleItems = displayCells.filter(c => c.idleDays != null && c.idleDays >= filters.idleThreshold).length;
     return {
-      locations: data.cells.filter(c => c.occupied).length + data.zones.filter(z => z.occupied).length,
-      products: new Set(data.cells.flatMap(c => c.items.map(i => i.productId))).size,
-      units: data.cells.reduce((sum, c) => sum + c.units, 0),
+      locations: displayCells.filter(c => c.occupied).length + displayZones.filter(z => z.occupied).length,
+      products: new Set(displayCells.flatMap(c => c.items.map(i => i.productId))).size,
+      units: displayCells.reduce((sum, c) => sum + c.units, 0),
       idleItems,
-      belowMinimum: data.cells.filter(c => c.belowMinimum).length,
+      belowMinimum: displayCells.filter(c => c.belowMinimum).length,
     };
-  }, [data.cells, data.zones, filters.idleThreshold]);
+  }, [displayCells, displayZones, filters.idleThreshold]);
 
   const ranking = useMemo(
     () =>
-      data.cells
+      displayCells
         .filter(c => c.idleDays != null)
         .sort((a, b) => (b.idleDays ?? 0) - (a.idleDays ?? 0))
         .slice(0, 8)
         .map(c => ({ code: c.code, idleDays: c.idleDays ?? 0 })),
-    [data.cells],
+    [displayCells],
   );
 
   const sheetOpen = isMobile && !transferFor && !productId && cell != null;
@@ -646,8 +653,8 @@ export function Warehouse3DShell() {
       <FullListDialog
         open={listOpen}
         onOpenChange={setListOpen}
-        cells={data.cells}
-        zones={data.zones}
+        cells={displayCells}
+        zones={displayZones}
         filters={filters}
         onSelect={id => {
           engineRef.current?.flyTo(id);

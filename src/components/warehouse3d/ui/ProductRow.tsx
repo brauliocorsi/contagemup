@@ -73,7 +73,14 @@ export function ProductRow({ item, filters, dense = false, onSelectProduct, onTr
           <button type="button" className="w3d-icon-btn" aria-label={`Imprimir etiquetas de ${item.name}`} onClick={() => onPrint(item)}>
             <Printer className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" className="w3d-icon-btn" aria-label={`Transferir ${item.name}`} onClick={() => onTransfer(item)}>
+          <button
+            type="button"
+            className="w3d-icon-btn disabled:opacity-40"
+            aria-label={`Transferir ${item.name}`}
+            disabled={item.sets === 0}
+            title={item.sets === 0 ? 'Sem conjuntos completos aqui. Abra o produto para transferir um coli.' : 'Transferir conjuntos completos'}
+            onClick={() => onTransfer(item)}
+          >
             <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

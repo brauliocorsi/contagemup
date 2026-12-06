@@ -3,7 +3,7 @@
 - [x] Receção da fábrica, exportação só de leitura e MCP protegido.
 - [x] Armazém 3D v1 e regras puras da v2.
 - [x] Armazém 3D v2 · consolidar cena/câmara e interface; corrigir `effectiveColis` para objeto JSON e validar em desktop e 390 px.
-- [ ] Armazém 3D v2 · validar popups/folha inferior, modo rack, modo a pé, filtros, pesquisa/scanner e Organizar em desktop e 390 px.
+- [ ] Armazém 3D v2 · popup e rack confirmados no desktop; folha inferior, filtros e Organizar a 390 px ainda por confirmar no navegador de teste.
 - [ ] Armazém 3D v2 · validar transferência/etiquetas sem mexer em stock real e tempo real instantâneo + reserva de 60 s.
 - [ ] Picking · regras puras de seleção por coli, rotas Térreo/Gaiola, viagens e estimativas, com testes.
 - [ ] Picking · painel de lista, scanner/tarefas, rotas e marcadores no 3D, parâmetros memorizados.
