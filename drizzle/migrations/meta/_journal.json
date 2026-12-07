@@ -85,6 +85,13 @@
       "when": 1796570101255,
       "tag": "0011_product_movement_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796639782091,
+      "tag": "0012_payment_methods_select_profiles_only",
+      "breakpoints": true
     }
   ]
 }
