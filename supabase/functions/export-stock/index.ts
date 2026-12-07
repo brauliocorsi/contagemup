@@ -21,11 +21,12 @@ Deno.serve(createHandler(corsHeaders, {
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: prods, error } = await db.from('products')
-      .select('id, code, barcode, name, current_stock, damaged_stock, total_colis, updated_at')
-      .order('code').order('id').range(offset, offset + limit); // one extra row to detect more
+    const { data: prods, error, count } = await db.from('products')
+      .select('id, code, barcode, name, current_stock, damaged_stock, total_colis, updated_at', { count: 'exact' })
+      .order('code').order('id').range(offset, offset + limit - 1);
     if (error) throw error;
-    const hasMore = (prods?.length ?? 0) > limit;
+    // The API caps each request at 1000 rows, so use the exact total instead of fetching an extra row.
+    const hasMore = offset + (prods?.length ?? 0) < (count ?? 0);
     const page = (prods ?? []).slice(0, limit);
     const locs = new Map<string, Map<string, { location: string | null; colis_number: number; quantity: number }>>();
     const lastEntry = new Map<string, string>();
